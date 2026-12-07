@@ -1,0 +1,23 @@
+{
+ "run": "runs/sp1",
+ "total_steps": 1500000,
+ "gen_steps": 50000,
+ "n_envs": 4,
+ "n_steps": 1024,
+ "batch_size": 512,
+ "lr": 0.0003,
+ "gamma": 0.995,
+ "ent_coef": 0.01,
+ "net": [
+  256,
+  256
+ ],
+ "progress_reward": 0.0,
+ "p_latest": 0.35,
+ "p_baseline": 0.1,
+ "pool_size": 50,
+ "eval_every": 3,
+ "eval_games": 1000,
+ "seed": 0,
+ "resume": false
+}

@@ -1,0 +1,25 @@
+{
+ "run": "runs/sp2",
+ "total_steps": 6000000,
+ "gen_steps": 50000,
+ "n_envs": 4,
+ "n_steps": 1024,
+ "batch_size": 512,
+ "lr": 0.0001,
+ "gamma": 0.995,
+ "ent_coef": 0.003,
+ "net": [
+  256,
+  256
+ ],
+ "progress_reward": 0.0,
+ "p_latest": 0.35,
+ "p_baseline": 0.2,
+ "pool_size": 50,
+ "eval_every": 2,
+ "eval_games": 2000,
+ "seed": 0,
+ "stop_vs_greedy": 0.5,
+ "init": "runs/sp2/bc_init.zip",
+ "resume": false
+}

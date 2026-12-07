@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1step vs 2step 판단 차이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 분석 보고서, 결론 먼저, 차분하게
+   IDEA 바둑·장기 기보 해설지처럼, 판 그림 위에 두 수를 겹쳐 그려 놓고 옆에 해설
+   PICTURE 윷판 위에 2step(청색 실선)과 1step(적색 점선)의 이동 화살표
+   COLOUR 흰 바탕, 먹색, 오방색의 청(2step)과 적(1step), 판은 옅은 한지색 패널
+   TYPE Gothic A1 800 제목 + Noto Sans KR 본문
+   LAYOUT 첫 화면: 결론과 수치 왼쪽, 대표 판 그림 오른쪽 / 폰에서는 제목, 그림, 수치 순 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17181a,#e9e9ea);--mute:light-dark(#5b5f66,#a3a7ae);--rule:light-dark(#dcdfe3,#2c3035);--panel:light-dark(#f4f0e6,#1c1f23);--line:light-dark(#9a9387,#5d6168);--node:light-dark(#ffffff,#2a2e33);--blue:light-dark(#1f4fb5,#7ea6ff);--red:light-dark(#c8372d,#ff7f70);--bluebg:light-dark(#e8eefb,#1b2640);--redbg:light-dark(#fbeae8,#3a1f1c);--me:light-dark(#17181a,#f1f1f1);--meink:light-dark(#ffffff,#17181a);--op:light-dark(#ffffff,#121416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Gothic A1","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h2{font-size:clamp(24px,2.8vw,30px);font-weight:800;margin-bottom:10px}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lede{font-size:18px;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.fg{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule)}
+.fg b{display:block;font:800 clamp(28px,3.4vw,38px)/1.05 "Gothic A1",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fg>span{font-size:14px;color:var(--mute)}
+.b2{color:var(--blue)}.b1{color:var(--red)}
+.boardbox{background:var(--panel);border-radius:6px;padding:14px}
+.boardbox svg{display:block;width:100%;height:auto}
+.trays{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:26px;height:0;border-top:4px solid var(--blue);vertical-align:middle;margin-right:6px}
+.key i.d{border-top:4px dashed var(--red)}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:5px;background:var(--me)}
+.dot.o{background:var(--op);border:2px solid var(--ink)}
+.cap{font-size:14px;color:var(--mute);margin-top:8px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:12px max(5vw,16px);border-block:1px solid var(--rule)}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.lane{border-top:4px solid var(--red);padding-top:12px}
+.lane.t{border-color:var(--blue)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.st{padding:6px 10px;border-radius:4px;font-size:14px;background:var(--redbg)}
+.lane.t .st{background:var(--bluebg)}
+.st.x{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.bar{height:10px;background:var(--ink);border-radius:2px;min-width:2px}
+.chip{display:inline-block;font-size:13px;padding:0 6px;border-radius:3px;margin:1px 2px 1px 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.p{background:var(--bluebg);color:var(--blue)}.chip.m{background:var(--redbg);color:var(--red)}.chip.z{border:1px solid var(--rule);color:var(--mute)}
+.scene{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:34px 0;border-top:1px solid var(--rule)}
+.scene .tag{font-size:14px;color:var(--mute);margin-bottom:4px}
+.mv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:12px 0;font-size:15px}
+.mv .l{font-weight:700;white-space:nowrap}
+.why{border-left:4px solid var(--red);padding:2px 0 2px 12px;margin:10px 0}
+.why.t{border-color:var(--blue)}
+.verdict{font-weight:700;margin-top:10px}
+.bd{grid-column:1/-1}
+.bd td.w{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd .lo{color:var(--red);font-weight:700}
+.bd small{display:block;color:var(--mute);font-size:13px}
+.bd tfoot td{font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+svg text{font-family:"Noto Sans KR",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+@media(max-width:860px){.top,.scene{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.hero{order:-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap top">
+<div>
+<h1>2step은 상대의 다음 한 번을 보고, 다섯 수 중 한 수를 바꾼다</h1>
+<p class="lede">최고 모델(td1 가치망)에 탐색 1단계(1step)와 2단계(2step)를 붙여 같은 국면을 두게 했더니, 선택지가 있는 결정의 <b>{{pct}}%</b>에서 수가 갈렸다. 갈리는 이유는 거의 하나다. 1step은 내 턴이 끝난 직후의 판만 평가하고, 2step은 그 뒤 상대가 무엇을 던져 어떻게 응수할지까지 평균 낸다. 그래서 2step은 상대의 걸·개 한 방에 잡히는 자리를 피하고, 반대로 막판 경주처럼 안전한 수가 너무 느릴 때는 위험을 감수한다.</p>
+<p>대표 국면 {{ns}}개를 수마다 4000판씩 끝까지 둬 보니 2step의 수가 {{w2}}개에서 더 이겼고, 1step이 {{w1}}개에서 더 이겼다(나머지 {{tie}}개는 1%p 이내).</p>
+<div class="figs">
+<div class="fg"><b>{{pct}}%</b><span>결정 {{total}}개 중 두 모델이 갈린 비율</span></div>
+<div class="fg"><b>{{single}}%</b><span>갈린 수 중 남은 윷 결과가 하나뿐이던 경우</span></div>
+<div class="fg"><b><span class="b2">{{w2}}</span> : <span class="b1">{{w1}}</span></b><span>롤아웃 검증에서 2step 우세 : 1step 우세</span></div>
+<div class="fg"><b>53%</b><span>2step 대 1step 맞대결 승률 (리그 평가 2000판)</span></div>
+</div>
+</div>
+<div class="hero">
+<div class="boardbox" id="hero"></div>
+<div class="key"><span><i></i>2step의 수</span><span><i class="d"></i>1step의 수</span><span><span class="dot"></span>둘 차례인 나</span><span><span class="dot o"></span>상대</span></div>
+<p class="cap" id="herocap"></p>
+</div>
+</div>
+</header>
+<nav class="nav"><a href="#how">두 모델의 차이</a><a href="#types">갈리는 유형</a><a href="#scenes">대표 국면</a><a href="#wrong">2step이 틀린 경우</a><a href="#method">방법과 한계</a></nav>
+
+<section class="band" id="how"><div class="wrap">
+<h2>1step은 내 턴 끝에서 멈추고, 2step은 상대의 첫 던지기까지 본다</h2>
+<p>두 모델은 같은 가치망 V(말을 옮긴 직후 국면의 승률)를 쓰고, 탐색 깊이(<code>AfterstatePolicy</code>의 budget)만 다르다. 이번 턴 안의 계산은 같다. 차이는 내 턴이 끝난 뒤에 생긴다.</p>
+<div class="how">
+<div class="lane"><h3 class="b1">1step (budget=1)</h3>
+<div class="steps"><span class="st">남은 윷 결과를 모든 순서로 조합</span><span class="st">윷·모로 생긴 추가 던지기는 확률로 평균</span><span class="st">턴이 끝난 국면을 V로 평가</span></div>
+<p>윷 결과가 하나만 남아 있으면 이 수로 턴이 끝나므로, 사실상 탐색 없이 V만 보고 둔다. 갈린 수의 {{single}}%가 이 경우다.</p></div>
+<div class="lane t"><h3 class="b2">2step (budget=2)</h3>
+<div class="steps"><span class="st">이번 턴 계산은 1step과 같음</span><span class="st">상대 첫 던지기 6가지(도·개·걸·윷·모·빽도)</span><span class="st">결과마다 상대가 V 기준 최선의 응수</span><span class="st">확률로 평균</span></div>
+<p>"상대가 걸을 던지면 내 말이 잡힌다"를 직접 계산한다. 상대가 윷·모로 한 번 더 던지는 경우는 던지기 전 국면의 V로 근사한다.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="types" style="padding-top:0"><div class="wrap">
+<h2>갈리는 수의 절반은 어느 말을 옮길지, 새 말을 낼지다</h2>
+<p>2step끼리 둔 {{games}}판에서 둘 수 있는 수가 2개 이상인 결정을 모두 1step에게도 물어봤다. 잡힐 확률은 수를 둔 뒤 상대의 다음 한 번 던지기로 내 말 중 하나라도 잡힐 확률이다. 롤아웃 칸은 유형마다 국면 3개를 뽑아 수마다 4000판씩 둬 본 결과로, 2step 수의 승률에서 1step 수의 승률을 뺀 값(%p)이다.</p>
+<div class="scroll"><table id="ttab"><thead><tr><th>유형</th><th class="n">비율</th><th style="width:22%"></th><th class="n">잡힐 확률<br>2step / 1step</th><th>롤아웃 (%p)</th></tr></thead><tbody></tbody></table></div>
+<p class="note" style="margin-top:10px">전체로 보면 잡힐 확률은 2step {{h2all}}%, 1step {{h1all}}%로 거의 같다. 2step이 무조건 조심스러운 게 아니라, 잡혔을 때 잃는 것이 큰 말을 지키고 잃어도 싼 말(막 나온 새 말)은 내놓는 쪽에 가깝다.</p>
+</div></section>
+
+<section class="band" id="scenes" style="padding-top:0"><div class="wrap">
+<h2>대표 국면: 1step이 놓친 상대의 한 방</h2>
+<p>보드 아래 표는 2step이 실제로 계산한 값이다. 각 수를 둔 뒤 상대의 첫 던지기 결과별로, 상대가 최선으로 응수했을 때의 내 승률이다. 붉은 글씨는 내 말이 잡히는 경우, ▼는 다른 쪽 수보다 5%p 넘게 낮은 경우다.</p>
+<div id="sc"></div>
+</div></section>
+
+<section class="band" id="wrong" style="padding-top:0"><div class="wrap">
+<h2>2step이 틀린 경우: 탐색보다 가치망의 시점 차이</h2>
+<p>롤아웃에서 1step이 1%p 넘게 이긴 국면은 {{w1}}개였다. 대표적인 두 개를 보면 위협을 잘못 본 게 아니라, 상대 결과별 값이 어느 결과든 턴 직후 값보다 크게 낮게 나오는 문제였다. 같은 국면을 가치망이 내 시점에서는 높게, 상대 시점에서는 다르게 평가하면 2step의 비교가 한쪽으로 기운다.</p>
+<div id="mi"></div>
+</div></section>
+
+<section class="band" id="method" style="padding-top:0"><div class="wrap">
+<h2>방법과 한계</h2>
+<p><b>모델.</b> "1step·2step"은 <code>runs/td1/value.npz</code> 가치망에 <code>AfterstatePolicy(budget=1)</code>과 <code>budget=2</code>를 붙인 것으로 해석했다. 이전 학습 보고의 "탐색 1단계·2단계"와 같다. 리그 평가에서 greedy 상대 승률은 각각 65.8%, 70.9%다.</p>
+<p><b>수집.</b> 2step끼리 {{games}}판(선후공 번갈아)을 두면서, 결과 국면이 서로 다른 수가 2개 이상인 결정 {{total}}개마다 두 모델의 선택을 비교했다. 낙 확률이 0이라 던지기 결정은 차이가 없고, 갈리는 것은 모두 말 옮기기다.</p>
+<p><b>검증.</b> 유형마다 무작위로 3개(가능하면 남은 윷이 하나이고 두 모델의 선호가 분명한 국면)를 골라, 두 수를 각각 둔 뒤 같은 윷 시드 4000개로 끝까지 뒀다. 이어지는 수는 속도 때문에 탐색 없는 같은 가치망(budget=0)이 둔다. 그래서 롤아웃 승률은 "약간 약한 같은 모델이 이어 둘 때"의 값이고, 1%p 안팎의 차이는 잡음으로 봤다.</p>
+<p><b>한계.</b> 잡힐 확률은 상대 한 번 던지기만 본 근사다. 2step 자체도 상대의 윷·모 추가 던지기를 깊게 보지 않는다. 틀린 사례에서 보이듯, 2step을 더 낫게 하려면 탐색을 더 깊게 하기보다 가치망이 시점에 상관없이 일관된 값을 내도록 학습시키는 쪽(예: 상대 시점 afterstate를 함께 학습)이 먼저일 수 있다.</p>
+<p class="note">분석 스크립트: 수집 collect12.py, 검증 scenes12.py (yut_rl/analysis/에 저장). 작성 2026-12-07.</p>
+</div></section>
+
+<script>
+{
+const DATA=/*DATA*/null;
+const XY={0:[20,40]};
+for(let k=1;k<=5;k++)XY[k]=[20-4*k,40];
+for(let k=1;k<=5;k++)XY[5+k]=[0,40-8*k];
+for(let k=1;k<=5;k++)XY[10+k]=[4*k,0];
+for(let k=1;k<=4;k++)XY[15+k]=[20,8*k];
+Object.assign(XY,{20:[3,33],21:[7,27],22:[10,20],23:[13,13],24:[17,7],25:[3,7],26:[7,13],27:[13,27],28:[17,33]});
+const px=n=>{if(n===-1)return[466,380];if(n===29)return[466,448];const[r,c]=XY[n];return[44+c*9.5,40+r*19]};
+const SP=new Set([0,5,10,15,22]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=0;
+function arrow(m,col,dash,off){
+  const pts=[m.start,...m.path].map(px).map(([x,y])=>[x+off,y+off]);
+  const n=pts.length;const[a,b]=[pts[n-2],pts[n-1]];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+  const cut=m.path[m.path.length-1]===29?6:17;pts[n-1]=[b[0]-dx/L*cut,b[1]-dy/L*cut];
+  const id='ah'+(uid++);
+  return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="${col}"/></marker></defs><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="9 7"':''} marker-end="url(#${id})" opacity=".92"/>`;
+}
+function board(s){
+  let g='';
+  const ln=(a,b)=>{const[p,q]=[px(a),px(b)];return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`};
+  g+=`<g stroke="var(--line)" stroke-width="2">${ln(0,5)}${ln(5,10)}${ln(10,15)}${ln(15,0)}${ln(5,15)}${ln(10,0)}</g>`;
+  for(let n=0;n<=28;n++){const[x,y]=px(n);g+=`<circle cx="${x}" cy="${y}" r="${SP.has(n)?14:8}" fill="var(--node)" stroke="var(--line)" stroke-width="2"/>`}
+  const lab=[[5,'모',0,-22],[10,'뒷모',0,-22],[15,'찌모',0,34],[0,'참먹이',-34,34],[22,'방',28,-14]];
+  g+=lab.map(([n,t,dx,dy])=>{const[x,y]=px(n);return `<text x="${x+dx}" y="${y+dy}" font-size="14" fill="var(--mute)" text-anchor="middle">${t}</text>`}).join('');
+  const pc=(arr,me)=>{const c={};arr.forEach(p=>{if(p>=0&&p<29)c[p]=(c[p]||0)+1});return Object.entries(c).map(([n,k])=>{const[x,y]=px(+n);return `<circle cx="${x}" cy="${y}" r="15" fill="${me?'var(--me)':'var(--op)'}" stroke="var(--ink)" stroke-width="2.5"/>`+(k>1?`<text x="${x}" y="${y+5}" font-size="15" font-weight="700" text-anchor="middle" fill="${me?'var(--meink)':'var(--ink)'}" style="stroke:none">${k}</text>`:'')}).join('')};
+  g+=arrow(s.m1,'var(--red)',true,5)+arrow(s.m2,'var(--blue)',false,-5);
+  g+=pc(s.op,false)+pc(s.me,true);
+  if(s.m1.start===-1||s.m2.start===-1){const[x,y]=px(-1);g+=`<text x="${x}" y="${y-14}" font-size="13" text-anchor="middle" fill="var(--mute)">새 말</text>`}
+  if(s.m1.path.includes(29)||s.m2.path.includes(29)){const[x,y]=px(29);g+=`<text x="${x}" y="${y+22}" font-size="13" text-anchor="middle" fill="var(--mute)">골인</text>`}
+  return `<svg viewBox="0 0 490 480" role="img" aria-label="윷판">${g}</svg>`;
+}
+function trays(s){
+  const c=(a,v)=>a.filter(x=>x===v).length;
+  return `<div class="trays"><span><span class="dot"></span>나: 대기 ${c(s.me,-1)} · 골인 ${c(s.me,29)}</span><span><span class="dot o"></span>상대: 대기 ${c(s.op,-1)} · 골인 ${c(s.op,29)}</span><span>남은 윷: <b style="color:var(--ink)">${esc(s.pend.join(', '))}</b></span></div>`;
+}
+function where(n){return n===-1?'대기':n===29?'골인':n}
+function bd(s){
+  if(!s.bd.length)return `<p class="note">${s.m2.cap||s.m1.cap?'한쪽 수가 상대 말을 잡아 한 번 더 던지므로, 그 수는 상대 결과별 표가 없다.':''}</p>`;
+  const cell=(w,o,d,c)=>`<td class="w ${c?'lo':''}">${w.toFixed(1)}%${w<o-5?' ▼':''}<small>${esc(d)}</small></td>`;
+  const rows=s.bd.map(r=>`<tr><td><b>${esc(r.r)}</b> <span class="note">${r.p}%</span></td>${cell(r.w2,r.w1,r.d2,/잡기/.test(r.d2))}${cell(r.w1,r.w2,r.d1,/잡기/.test(r.d1))}</tr>`).join('');
+  return `<div class="scroll"><table><thead><tr><th>상대 첫 던지기</th><th class="b2">2step 수를 둔 뒤 내 승률<small>상대의 응수</small></th><th class="b1">1step 수를 둔 뒤 내 승률<small>상대의 응수</small></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>기댓값 (2step이 본 값)</td><td class="w b2">${s.q2[0].toFixed(1)}%</td><td class="w b1">${s.q2[1].toFixed(1)}%</td></tr><tr><td>턴 직후 값 (1step이 본 값)</td><td class="w">${s.q1[0].toFixed(1)}%</td><td class="w">${s.q1[1].toFixed(1)}%</td></tr></tfoot></table></div>`;
+}
+function scene(s){
+  return `<article class="scene"><div><div class="boardbox">${board(s)}</div>${trays(s)}</div><div><div class="tag">${esc(s.tag)} · 롤아웃 2step ${s.roll[0]}% / 1step ${s.roll[1]}%</div><h3>${esc(s.title)}</h3>
+  <p style="margin-top:10px">${esc(s.sit)}</p>
+  <div class="mv"><span class="l b2">2step</span><span>${esc(s.m2.res)}: ${where(s.m2.start)} → ${where(s.m2.dest)}${s.m2.cap?' (잡기)':''} · 잡힐 확률 ${s.m2.hit}%</span><span class="l b1">1step</span><span>${esc(s.m1.res)}: ${where(s.m1.start)} → ${where(s.m1.dest)}${s.m1.cap?' (잡기)':''} · 잡힐 확률 ${s.m1.hit}%</span></div>
+  <p class="why">${esc(s.one)}</p><p class="why t">${esc(s.two)}</p><p class="verdict">${esc(s.verdict)}</p></div><div class="bd">${bd(s)}</div></article>`;
+}
+const h=DATA.scenes[0];
+document.getElementById('hero').innerHTML=board(h)+trays(h);
+document.getElementById('herocap').textContent=`${h.title}. 1step은 업힌 세 개를 28로 당기고(점선), 2step은 참먹이 앞 말을 골인시킨다(실선). 상대가 걸을 던지면 1step 쪽은 19의 말이 잡힌다. 롤아웃 승률 2step ${h.roll[0]}%, 1step ${h.roll[1]}%.`;
+document.getElementById('sc').innerHTML=DATA.scenes.map(scene).join('');
+document.getElementById('mi').innerHTML=DATA.mist.map(scene).join('');
+const mx=Math.max(...DATA.types.map(t=>t.pct));
+document.querySelector('#ttab tbody').innerHTML=DATA.types.map(t=>`<tr><td><b>${esc(t.cat)}</b> · ${esc(t.sub)}<small class="note" style="display:block">${esc(t.desc)}</small></td><td class="n">${t.pct}%<small class="note" style="display:block">${t.n.toLocaleString()}</small></td><td><div class="bar" style="width:${t.pct/mx*100}%"></div></td><td class="n"><span class="b2">${t.h2}</span> / <span class="b1">${t.h1}</span></td><td>${t.roll.map(v=>`<span class="chip ${v>1?'p':v<-1?'m':'z'}">${v>0?'+':''}${v}</span>`).join('')}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

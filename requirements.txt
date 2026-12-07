@@ -1,0 +1,5 @@
+gymnasium>=1.0
+numpy
+pytest
+torch          # afterstate TD 학습(train_td.py)용. 플레이·평가만 할 때는 필요 없음
+sb3-contrib    # PPO 셀프플레이 학습(train.py, pretrain.py)용 (stable-baselines3 포함)
